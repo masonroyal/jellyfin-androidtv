@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -21,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import kotlinx.coroutines.flow.filterNotNull
+import org.jellyfin.androidtv.BuildConfig
 import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.auth.repository.UserRepository
@@ -38,6 +41,7 @@ import org.jellyfin.androidtv.ui.navigation.ActivityDestinations
 import org.jellyfin.androidtv.ui.navigation.Destinations
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.playback.MediaManager
+import org.jellyfin.androidtv.ui.playback.syncplay.SyncPlayDialog
 import org.jellyfin.androidtv.ui.settings.compat.SettingsViewModel
 import org.jellyfin.androidtv.util.apiclient.getUrl
 import org.jellyfin.androidtv.util.apiclient.primaryImage
@@ -156,6 +160,25 @@ private fun MainToolbar(
 		},
 		end = {
 			ToolbarButtons {
+				// SyncPlay is only offered in development builds
+				if (BuildConfig.DEVELOPMENT) {
+					var syncPlayDialogVisible by remember { mutableStateOf(false) }
+
+					IconButton(
+						onClick = { syncPlayDialogVisible = true },
+					) {
+						Icon(
+							imageVector = ImageVector.vectorResource(R.drawable.ic_users),
+							contentDescription = "SyncPlay",
+						)
+					}
+
+					SyncPlayDialog(
+						visible = syncPlayDialogVisible,
+						onDismissRequest = { syncPlayDialogVisible = false },
+					)
+				}
+
 				IconButton(
 					onClick = { settingsViewModel.show() },
 				) {

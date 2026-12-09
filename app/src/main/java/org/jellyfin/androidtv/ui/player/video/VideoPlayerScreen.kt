@@ -13,6 +13,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import org.jellyfin.androidtv.data.service.BackgroundService
 import org.jellyfin.androidtv.ui.ScreensaverLock
@@ -22,6 +23,7 @@ import org.jellyfin.androidtv.ui.player.base.toast.MediaToastRegistry
 import org.jellyfin.androidtv.ui.player.video.toast.rememberPlaybackManagerMediaToastEmitter
 import org.jellyfin.playback.core.PlaybackManager
 import org.jellyfin.playback.core.model.PlayState
+import org.jellyfin.playback.jellyfin.syncplay.SyncPlayService
 import org.koin.compose.koinInject
 
 private const val DefaultVideoAspectRatio = 16f / 9f
@@ -38,8 +40,13 @@ fun VideoPlayerScreen() {
 	val playing by remember {
 		playbackManager.state.playState.map { it == PlayState.PLAYING }
 	}.collectAsState(false)
+	// The player can sit paused for a while when a SyncPlay group waits for its members
+	val syncPlayGroup by remember {
+		playbackManager.getService<SyncPlayService>()?.group ?: MutableStateFlow(null)
+	}.collectAsState()
+
 	ScreensaverLock(
-		enabled = playing,
+		enabled = playing || syncPlayGroup != null,
 	)
 
 	val videoSize by playbackManager.state.videoSize.collectAsState()
