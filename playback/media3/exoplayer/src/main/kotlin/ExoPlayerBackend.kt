@@ -47,6 +47,7 @@ import org.jellyfin.playback.core.model.PlayState
 import org.jellyfin.playback.core.model.PositionInfo
 import org.jellyfin.playback.core.queue.QueueEntry
 import org.jellyfin.playback.core.queue.pendingStartPosition
+import org.jellyfin.playback.core.queue.startPaused
 import org.jellyfin.playback.core.support.PlaySupportReport
 import org.jellyfin.playback.core.timedevent.TimedEvent
 import org.jellyfin.playback.core.ui.PlayerSubtitleView
@@ -321,7 +322,12 @@ class ExoPlayerBackend(
 
 		// Enjoy!
 		Timber.i("Playing ${item.mediaStream?.url}")
-		exoPlayer.play()
+		if (item.startPaused == true) {
+			item.startPaused = null
+			exoPlayer.pause()
+		} else {
+			exoPlayer.play()
+		}
 	}
 
 	override fun play() {
