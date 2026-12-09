@@ -299,7 +299,8 @@ class SdkPlaybackHelper(
 				response.items
 			}
 
-			val pos = position?.ticks ?: items[0].userData?.playbackPositionTicks?.ticks?.minus(
+			val startItem = items.getOrNull(index ?: 0) ?: items[0]
+			val pos = position?.ticks ?: startItem.userData?.playbackPositionTicks?.ticks?.minus(
 				resumeSubtractDuration
 			) ?: Duration.ZERO
 
