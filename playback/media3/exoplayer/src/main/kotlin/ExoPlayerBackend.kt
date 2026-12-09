@@ -37,9 +37,11 @@ import org.jellyfin.playback.core.mediastream.mediaStream
 import org.jellyfin.playback.core.mediastream.mediatype.MediaType
 import org.jellyfin.playback.core.mediastream.mediatype.mediaType
 import org.jellyfin.playback.core.mediastream.normalizationGain
+import org.jellyfin.playback.core.model.LoadingState
 import org.jellyfin.playback.core.model.PlayState
 import org.jellyfin.playback.core.model.PositionInfo
 import org.jellyfin.playback.core.queue.QueueEntry
+import org.jellyfin.playback.core.queue.startPaused
 import org.jellyfin.playback.core.queue.startPosition
 import org.jellyfin.playback.core.support.PlaySupportReport
 import org.jellyfin.playback.core.timedevent.TimedEvent
@@ -175,6 +177,13 @@ class ExoPlayerBackend(
 
 		override fun onPlaybackStateChanged(playbackState: Int) {
 			onIsPlayingChanged(exoPlayer.isPlaying)
+
+			val loadingState = when (playbackState) {
+				Player.STATE_BUFFERING -> LoadingState.BUFFERING
+				Player.STATE_READY -> LoadingState.READY
+				else -> LoadingState.IDLE
+			}
+			listener?.onLoadingStateChange(loadingState)
 		}
 
 		override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
@@ -299,7 +308,12 @@ class ExoPlayerBackend(
 
 		// Enjoy!
 		Timber.i("Playing ${item.mediaStream?.url}")
-		exoPlayer.play()
+		if (item.startPaused == true) {
+			item.startPaused = null
+			exoPlayer.pause()
+		} else {
+			exoPlayer.play()
+		}
 	}
 
 	override fun play() {

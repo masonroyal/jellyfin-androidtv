@@ -10,6 +10,7 @@ import org.jellyfin.playback.core.backend.BackendService
 import org.jellyfin.playback.core.backend.PlayerBackendEvent
 import org.jellyfin.playback.core.backend.PlayerBackendEventListener
 import org.jellyfin.playback.core.mediastream.PlayableMediaStream
+import org.jellyfin.playback.core.model.LoadingState
 import org.jellyfin.playback.core.model.PlayState
 import org.jellyfin.playback.core.model.PlaybackOrder
 import org.jellyfin.playback.core.model.PositionInfo
@@ -21,6 +22,7 @@ import kotlin.time.Duration
 interface PlayerState {
 	val volume: PlayerVolumeState
 	val playState: StateFlow<PlayState>
+	val loadingState: StateFlow<LoadingState>
 	val speed: StateFlow<Float>
 	val videoSize: StateFlow<VideoSize>
 	val playbackOrder: StateFlow<PlaybackOrder>
@@ -70,6 +72,9 @@ class MutablePlayerState(
 	private val _playState = MutableStateFlow(PlayState.STOPPED)
 	override val playState: StateFlow<PlayState> get() = _playState.asStateFlow()
 
+	private val _loadingState = MutableStateFlow(LoadingState.IDLE)
+	override val loadingState: StateFlow<LoadingState> get() = _loadingState.asStateFlow()
+
 	private val _speed = MutableStateFlow(1f)
 	override val speed: StateFlow<Float> get() = _speed.asStateFlow()
 
@@ -99,6 +104,10 @@ class MutablePlayerState(
 				_playState.value = state
 
 				_backendEvents.tryEmit(PlayerBackendEvent.PlayStateChanged(state, stream, position))
+			}
+
+			override fun onLoadingStateChange(state: LoadingState) {
+				_loadingState.value = state
 			}
 
 			override fun onVideoSizeChange(width: Int, height: Int) {
