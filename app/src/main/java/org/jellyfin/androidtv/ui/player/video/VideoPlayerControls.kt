@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.unit.dp
+import org.jellyfin.androidtv.ui.playback.syncplay.rememberSyncPlayGroup
 import org.jellyfin.androidtv.ui.player.base.PlayerSeekbar
 import org.jellyfin.androidtv.ui.player.video.control.FastForwardButton
 import org.jellyfin.androidtv.ui.player.video.control.MoreOptionsButton
@@ -33,6 +34,7 @@ fun VideoPlayerControls(
 	onPlaybackInfoClick: () -> Unit = {},
 ) {
 	val playState by playbackManager.state.playState.collectAsState()
+	val syncPlayGroup by rememberSyncPlayGroup(playbackManager)
 
 	Column(
 		verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
@@ -49,7 +51,8 @@ fun VideoPlayerControls(
 
 			Spacer(Modifier.weight(1f))
 
-			PlaybackSpeedButton(playbackManager)
+			// A SyncPlay group sets the playback speed itself to stay in step
+			if (syncPlayGroup == null) PlaybackSpeedButton(playbackManager)
 			PlaybackInfoButton(onClick = onPlaybackInfoClick)
 
 			MoreOptionsButton {

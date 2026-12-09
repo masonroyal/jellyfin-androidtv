@@ -135,8 +135,9 @@ object Destinations {
 		putInt("Position", position ?: 0)
 	}
 
-	fun videoPlayerNew(position: Int?) = fragmentDestination<VideoPlayerFragment> {
+	fun videoPlayerNew(position: Int?, syncPlay: Boolean = false) = fragmentDestination<VideoPlayerFragment> {
 		putInt(VideoPlayerFragment.EXTRA_POSITION, position ?: 0)
+		putBoolean(VideoPlayerFragment.EXTRA_SYNC_PLAY, syncPlay)
 	}
 
 	fun nextUp(item: UUID) = fragmentDestination<NextUpFragment> {

@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.flow.map
 import org.jellyfin.androidtv.data.service.BackgroundService
 import org.jellyfin.androidtv.ui.ScreensaverLock
+import org.jellyfin.androidtv.ui.playback.syncplay.rememberSyncPlayGroup
 import org.jellyfin.androidtv.ui.player.base.PlayerSubtitles
 import org.jellyfin.androidtv.ui.player.base.PlayerSurface
 import org.jellyfin.androidtv.ui.player.base.toast.MediaToastRegistry
@@ -38,8 +39,11 @@ fun VideoPlayerScreen() {
 	val playing by remember {
 		playbackManager.state.playState.map { it == PlayState.PLAYING }
 	}.collectAsState(false)
+	// The player can sit paused for a while when a SyncPlay group waits for its members
+	val syncPlayGroup by rememberSyncPlayGroup(playbackManager)
+
 	ScreensaverLock(
-		enabled = playing,
+		enabled = playing || syncPlayGroup != null,
 	)
 
 	val videoSize by playbackManager.state.videoSize.collectAsState()
