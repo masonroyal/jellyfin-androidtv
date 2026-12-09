@@ -29,8 +29,10 @@ class VideoPlayerFragment : Fragment() {
 
 		val startPosition = arguments?.getInt(EXTRA_POSITION)?.takeIf { it > 0 }?.milliseconds
 
-		// Create a queue from the items added to the legacy video queue
-		val queueSupplier = RewriteMediaManager.BaseItemQueueSupplier(api, videoQueueManager.getCurrentVideoQueue(), false, startPosition)
+		// Create a queue from the items added to the legacy video queue, starting at its current item
+		val items = videoQueueManager.getCurrentVideoQueue()
+		val startIndex = videoQueueManager.getCurrentMediaPosition().takeIf { it in items.indices } ?: 0
+		val queueSupplier = RewriteMediaManager.BaseItemQueueSupplier(api, items.drop(startIndex), false, startPosition)
 		Timber.i("Created a queue with ${queueSupplier.items.size} items")
 		playbackManager.queue.clear()
 		playbackManager.queue.addSupplier(queueSupplier)
