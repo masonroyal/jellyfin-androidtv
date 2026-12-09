@@ -25,7 +25,7 @@ internal fun PreviousEntryButton(
 		enabled = entryIndex > 0,
 		onClick = {
 			coroutineScope.launch {
-				playbackManager.queue.previous()
+				playbackManager.userCommands.previous()
 			}
 		},
 	) {

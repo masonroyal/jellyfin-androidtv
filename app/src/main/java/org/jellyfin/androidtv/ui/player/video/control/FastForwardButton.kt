@@ -13,7 +13,7 @@ import org.jellyfin.playback.core.PlaybackManager
 internal fun FastForwardButton(
 	playbackManager: PlaybackManager,
 ) = IconButton(
-	onClick = { playbackManager.state.fastForward() },
+	onClick = { playbackManager.userCommands.fastForward() },
 ) {
 	Icon(
 		imageVector = ImageVector.vectorResource(R.drawable.ic_fast_forward),

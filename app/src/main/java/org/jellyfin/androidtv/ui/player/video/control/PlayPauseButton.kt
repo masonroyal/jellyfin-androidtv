@@ -28,8 +28,8 @@ internal fun PlayPauseButton(
 				PlayState.STOPPED,
 				PlayState.ERROR -> playbackManager.state.play()
 
-				PlayState.PLAYING -> playbackManager.state.pause()
-				PlayState.PAUSED -> playbackManager.state.unpause()
+				PlayState.PLAYING -> playbackManager.userCommands.pause()
+				PlayState.PAUSED -> playbackManager.userCommands.unpause()
 			}
 		},
 		modifier = Modifier

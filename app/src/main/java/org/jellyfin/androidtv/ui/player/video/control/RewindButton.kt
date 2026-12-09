@@ -13,7 +13,7 @@ import org.jellyfin.playback.core.PlaybackManager
 internal fun RewindButton(
 	playbackManager: PlaybackManager,
 ) = IconButton(
-	onClick = { playbackManager.state.rewind() },
+	onClick = { playbackManager.userCommands.rewind() },
 ) {
 	Icon(
 		imageVector = ImageVector.vectorResource(R.drawable.ic_rewind),

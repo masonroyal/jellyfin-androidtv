@@ -26,8 +26,24 @@ class PlaybackManager internal constructor(
 		queue = getService()
 	)
 
+	private val playerUserCommandHandler = PlayerUserCommandHandler(this)
+	private var userCommandHandler: UserCommandHandler? = null
+
+	/**
+	 * Handles the playback actions a user asks for. Applies them to the player unless a handler is set with
+	 * [setUserCommandHandler].
+	 */
+	val userCommands: UserCommandHandler get() = userCommandHandler ?: playerUserCommandHandler
+
 	init {
 		services.forEach { it.initialize(this, state, Job(job)) }
+	}
+
+	/**
+	 * Set the handler for the playback actions a user asks for, or null to apply them to the player.
+	 */
+	fun setUserCommandHandler(handler: UserCommandHandler?) {
+		userCommandHandler = handler
 	}
 
 	fun addService(service: PlayerService) {

@@ -25,7 +25,7 @@ internal fun NextEntryButton(
 		enabled = entryIndex < playbackManager.queue.estimatedSize - 1,
 		onClick = {
 			coroutineScope.launch {
-				playbackManager.queue.next()
+				playbackManager.userCommands.next()
 			}
 		},
 	) {
