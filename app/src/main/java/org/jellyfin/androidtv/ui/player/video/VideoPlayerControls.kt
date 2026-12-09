@@ -108,8 +108,8 @@ private fun PlayPauseButton(
 				PlayState.STOPPED,
 				PlayState.ERROR -> playbackManager.state.play()
 
-				PlayState.PLAYING -> playbackManager.state.pause()
-				PlayState.PAUSED -> playbackManager.state.unpause()
+				PlayState.PLAYING -> playbackManager.userCommands.pause()
+				PlayState.PAUSED -> playbackManager.userCommands.unpause()
 			}
 		},
 		modifier = Modifier
@@ -144,7 +144,7 @@ private fun PlayPauseButton(
 private fun RewindButton(
 	playbackManager: PlaybackManager,
 ) = IconButton(
-	onClick = { playbackManager.state.rewind() },
+	onClick = { playbackManager.userCommands.rewind() },
 ) {
 	Icon(
 		imageVector = ImageVector.vectorResource(R.drawable.ic_rewind),
@@ -156,7 +156,7 @@ private fun RewindButton(
 private fun FastForwardButton(
 	playbackManager: PlaybackManager,
 ) = IconButton(
-	onClick = { playbackManager.state.fastForward() },
+	onClick = { playbackManager.userCommands.fastForward() },
 ) {
 	Icon(
 		imageVector = ImageVector.vectorResource(R.drawable.ic_fast_forward),
@@ -175,7 +175,7 @@ private fun PreviousEntryButton(
 		enabled = entryIndex > 0,
 		onClick = {
 			coroutineScope.launch {
-				playbackManager.queue.previous()
+				playbackManager.userCommands.previous()
 			}
 		},
 	) {
@@ -197,7 +197,7 @@ private fun NextEntryButton(
 		enabled = entryIndex < playbackManager.queue.estimatedSize - 1,
 		onClick = {
 			coroutineScope.launch {
-				playbackManager.queue.next()
+				playbackManager.userCommands.next()
 			}
 		},
 	) {

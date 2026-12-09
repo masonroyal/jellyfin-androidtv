@@ -79,7 +79,7 @@ class MediaSegmentService(
 					if (metadata !is BlockActivation.Natural) return@Block
 
 					coroutineScope.launch(Dispatchers.Main) {
-						manager.state.seek(endTicks.ticks)
+						manager.userCommands.seek(endTicks.ticks)
 					}
 				}
 			)

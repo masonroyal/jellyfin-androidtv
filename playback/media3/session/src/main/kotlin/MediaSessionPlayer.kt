@@ -136,8 +136,8 @@ internal class MediaSessionPlayer(
 
 	override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> {
 		Timber.d("handleSetPlayWhenReady(playWhenReady=${playWhenReady})")
-		if (playWhenReady) state.unpause()
-		else state.pause()
+		if (playWhenReady) manager.userCommands.unpause()
+		else manager.userCommands.pause()
 		return Futures.immediateVoidFuture()
 	}
 
@@ -148,7 +148,7 @@ internal class MediaSessionPlayer(
 
 	override fun handleStop(): ListenableFuture<*> {
 		Timber.d("handleStop()")
-		state.stop()
+		manager.userCommands.stop()
 		return Futures.immediateVoidFuture()
 	}
 
@@ -159,22 +159,23 @@ internal class MediaSessionPlayer(
 	): ListenableFuture<*> = scope.future(Dispatchers.Main) {
 		Timber.d("handleSeek(mediaItemIndex=$mediaItemIndex, positionMs=$positionMs, seekCommand=$seekCommand)")
 
-		// Queue progress
-		@Suppress("SwitchIntDef")
-		when (seekCommand) {
-			COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
-			COMMAND_SEEK_TO_PREVIOUS -> manager.queue.previous()
-
-			COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
-			COMMAND_SEEK_TO_NEXT -> manager.queue.next()
-		}
-
-		// Seeking
 		val to = when (positionMs) {
 			C.TIME_UNSET -> Duration.ZERO
 			else -> positionMs.milliseconds
 		}
-		state.seek(to)
+
+		@Suppress("SwitchIntDef")
+		when (seekCommand) {
+			// Queue progress
+			COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+			COMMAND_SEEK_TO_PREVIOUS -> manager.userCommands.previous()
+
+			COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+			COMMAND_SEEK_TO_NEXT -> manager.userCommands.next()
+
+			// Seeking
+			else -> manager.userCommands.seek(to)
+		}
 	}
 
 	override fun handleSetPlaybackParameters(playbackParameters: PlaybackParameters): ListenableFuture<*> {

@@ -38,7 +38,7 @@ fun PlayerSeekbar(
 		seekForwardAmount = seekForwardAmount,
 		seekRewindAmount = seekRewindAmount,
 		onScrubbing = { scrubbing -> playbackManager.state.setScrubbing(scrubbing) },
-		onSeek = { progress -> playbackManager.state.seek(progress) },
+		onSeek = { progress -> playbackManager.userCommands.seek(progress) },
 		modifier = modifier,
 		colors = colors,
 		enabled = positionInfo.duration > Duration.ZERO,

@@ -37,21 +37,21 @@ class PlaySessionSocketService(
 		api.webSocket.subscribe<PlaystateMessage>().onEach { message ->
 			coroutineScope.launch(Dispatchers.Main) {
 				when (message.data?.command) {
-					PlaystateCommand.STOP -> state.stop()
-					PlaystateCommand.PAUSE -> state.pause()
-					PlaystateCommand.UNPAUSE -> state.unpause()
-					PlaystateCommand.NEXT_TRACK -> manager.queue.next()
-					PlaystateCommand.PREVIOUS_TRACK -> manager.queue.previous()
+					PlaystateCommand.STOP -> manager.userCommands.stop()
+					PlaystateCommand.PAUSE -> manager.userCommands.pause()
+					PlaystateCommand.UNPAUSE -> manager.userCommands.unpause()
+					PlaystateCommand.NEXT_TRACK -> manager.userCommands.next()
+					PlaystateCommand.PREVIOUS_TRACK -> manager.userCommands.previous()
 					PlaystateCommand.SEEK -> {
 						val to = message.data?.seekPositionTicks?.ticks ?: Duration.ZERO
-						state.seek(to)
+						manager.userCommands.seek(to)
 					}
 
-					PlaystateCommand.REWIND -> state.rewind()
-					PlaystateCommand.FAST_FORWARD -> state.fastForward()
+					PlaystateCommand.REWIND -> manager.userCommands.rewind()
+					PlaystateCommand.FAST_FORWARD -> manager.userCommands.fastForward()
 					PlaystateCommand.PLAY_PAUSE -> when (state.playState.value) {
-						PlayState.PLAYING -> state.pause()
-						else -> state.unpause()
+						PlayState.PLAYING -> manager.userCommands.pause()
+						else -> manager.userCommands.unpause()
 					}
 
 					// Do nothing
