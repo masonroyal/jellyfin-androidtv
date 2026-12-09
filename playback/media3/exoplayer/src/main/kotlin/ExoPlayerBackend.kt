@@ -40,6 +40,7 @@ import org.jellyfin.playback.core.mediastream.normalizationGain
 import org.jellyfin.playback.core.model.PlayState
 import org.jellyfin.playback.core.model.PositionInfo
 import org.jellyfin.playback.core.queue.QueueEntry
+import org.jellyfin.playback.core.queue.startPosition
 import org.jellyfin.playback.core.support.PlaySupportReport
 import org.jellyfin.playback.core.timedevent.TimedEvent
 import org.jellyfin.playback.core.ui.PlayerSubtitleView
@@ -270,6 +271,13 @@ class ExoPlayerBackend(
 			exoPlayer.currentMediaItemIndex + 1 -> exoPlayer.seekToNextMediaItem()
 			exoPlayer.currentMediaItemIndex -> Unit
 			else -> exoPlayer.seekTo(preparedItemIndex, 0)
+		}
+
+		// Start at the requested position the first time the entry is played
+		val startPosition = item.startPosition
+		if (startPosition != null) {
+			item.startPosition = null
+			exoPlayer.seekTo(preparedItemIndex, startPosition.inWholeMilliseconds)
 		}
 
 		// Update audio attributes
