@@ -34,8 +34,8 @@ internal fun PlayPauseButton(
 		},
 		modifier = Modifier
 			.focusRequester(focusRequester)
-			.onVisibilityChanged {
-				focusRequester.requestFocus()
+			.onVisibilityChanged { visible ->
+				if (visible) focusRequester.requestFocus()
 			}
 	) {
 		AnimatedContent(playState) { playState ->

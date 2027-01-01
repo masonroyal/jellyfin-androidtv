@@ -2,6 +2,7 @@ package org.jellyfin.androidtv.ui.player.base
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -23,7 +24,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -47,11 +50,13 @@ import kotlin.time.Duration.Companion.seconds
 fun PlayerOverlayLayout(
 	modifier: Modifier = Modifier,
 	visibilityState: PlayerOverlayVisibilityState = rememberPlayerOverlayVisibility(),
+	focusRequester: FocusRequester = remember { FocusRequester() },
 	header: (@Composable () -> Unit)? = null,
 	controls: (@Composable () -> Unit)? = null,
 ) = Box(
 	modifier = modifier
 		.fillMaxSize()
+		.focusRequester(focusRequester)
 		.focusable()
 		.onPreviewKeyEvent {
 			// Close when pressing back
@@ -73,6 +78,9 @@ fun PlayerOverlayLayout(
 		}
 ) {
 	BackHandler(enabled = visibilityState.visible, onBack = visibilityState.hide)
+
+	val controlsVisibility = remember { MutableTransitionState(visibilityState.visible) }
+	controlsVisibility.targetState = visibilityState.visible
 
 	if (header != null) {
 		AnimatedVisibility(
@@ -103,7 +111,7 @@ fun PlayerOverlayLayout(
 
 	if (controls != null) {
 		AnimatedVisibility(
-			visible = visibilityState.visible,
+			visibleState = controlsVisibility,
 			modifier = Modifier
 				.align(Alignment.BottomCenter),
 			enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
@@ -151,6 +159,12 @@ fun PlayerOverlayLayout(
 				}
 			}
 		}
+	}
+
+	// Key presses only arrive while something in this layout has focus, which the controls hold until they are gone
+	val controlsGone = controlsVisibility.isIdle && !controlsVisibility.currentState
+	LaunchedEffect(controlsGone) {
+		if (controlsGone) focusRequester.requestFocus()
 	}
 }
 
